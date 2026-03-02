@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Jeopardy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Edit View -->
+        <div id="edit-view" class="view">
+            <header class="app-header glass">
+                <div class="header-left" style="display:flex; flex-direction:column; gap:0.5rem;">
+                    <h1>Game Setup</h1>
+                    <div class="global-settings"
+                        style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                        <div>
+                            <label style="color:var(--gold); font-weight:bold;">Players:</label>
+                            <input type="number" id="player-count-input" min="1" max="10" value="3"
+                                style="width: 60px; padding: 0.5rem; background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); color:white; border-radius:4px;">
+                        </div>
+                        <div>
+                            <label style="color:var(--gold); font-weight:bold;">Rounds:</label>
+                            <input type="number" id="round-count-input" min="1" max="5" value="1"
+                                style="width: 60px; padding: 0.5rem; background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); color:white; border-radius:4px;">
+                        </div>
+                        <div>
+                            <label style="color:var(--gold); font-weight:bold;">Categories:</label>
+                            <input type="number" id="category-count-input" min="1" max="8" value="6"
+                                style="width: 60px; padding: 0.5rem; background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); color:white; border-radius:4px;">
+                        </div>
+                        <div>
+                            <label style="color:var(--gold); font-weight:bold;">Theme:</label>
+                            <select id="theme-input"
+                                style="padding: 0.5rem; background:rgba(0,0,0,0.2); border:1px solid var(--glass-border); color:white; border-radius:4px; font-family:var(--font-body);">
+                                <option value="default">Default Blue</option>
+                                <option value="pink">Pastel Pink</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button id="start-game-btn" class="btn primary" style="background: #f87171; color: white;">Play Game
+                        (Reset)</button>
+                    <button id="resume-game-btn" class="btn primary" style="background: #4ade80; color: #14532d;">Save
+                        Changes (Resume)</button>
+                </div>
+            </header>
+
+            <main class="setup-container">
+                <div class="tabs-sidebar" style="flex: 0 0 250px; display:flex; flex-direction:column; gap:1rem;">
+                    <div class="round-tabs glass" id="round-tabs"
+                        style="display:flex; flex-direction:column; padding:1rem; gap:0.5rem;">
+                        <!-- Round Tabs generated here -->
+                    </div>
+                    <div class="category-tabs glass" id="category-tabs"
+                        style="display:flex; flex-direction:column; padding:1rem; gap:0.5rem;">
+                        <!-- Category Tabs generated here -->
+                    </div>
+                </div>
+                <div class="category-editor glass" id="category-editor">
+                    <!-- Editor content generated here -->
+                </div>
+            </main>
+        </div>
+
+        <!-- Play View -->
+        <div id="play-view" class="view hidden">
+            <header class="play-header glass">
+                <div style="display:flex; align-items:center; gap:2rem;">
+                    <h1 id="game-title">JEOPARDY!</h1>
+                    <h2 id="current-round-title" style="color:white; font-size:1.5rem;">Round 1</h2>
+                </div>
+                <div class="play-controls" style="display:flex; gap:1rem; align-items:center;">
+                    <button id="edit-game-btn" class="btn icon-btn" title="Back to Setup">⚙️ Setup</button>
+                    <button id="fullscreen-btn" class="btn icon-btn" title="Toggle Fullscreen (F)"
+                        style="font-size:1.3rem;">⛶</button>
+                </div>
+            </header>
+
+            <main class="board-container">
+                <div id="jeopardy-board" class="jeopardy-board">
+                    <!-- Grid generated here -->
+                </div>
+            </main>
+
+            <footer class="score-container glass" id="score-container">
+                <!-- Dynamically populated score footer -->
+            </footer>
+        </div>
+
+        <!-- Round Complete Popup -->
+        <div id="round-complete-modal" class="modal hidden">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content glass" style="max-width:480px; text-align:center;">
+                <h2 id="round-complete-title" style="color:#FFCC00; font-size:2rem; margin-bottom:0.5rem;">🏁 Round
+                    Complete!</h2>
+                <p id="round-complete-subtitle" style="color:rgba(255,255,255,0.7); margin-bottom:1.5rem;">Current
+                    Standings</p>
+                <div id="round-leaderboard" style="margin-bottom:1.5rem;"></div>
+                <button id="next-round-popup-btn" class="btn primary"
+                    style="font-size:1.1rem; padding:0.75rem 2rem;">Next Round ▶</button>
+            </div>
+        </div>
+
+        <!-- Winner Overlay -->
+        <div id="winner-overlay" class="modal hidden">
+            <div class="modal-backdrop" style="background:rgba(0,0,0,0.85);"></div>
+            <div class="modal-content glass" style="max-width:540px; text-align:center;">
+                <div id="winner-confetti" style="font-size:3rem; margin-bottom:0.5rem;">🎉🏆🎉</div>
+                <h2 id="winner-title" style="color:#FFCC00; font-size:2.5rem; font-weight:900; margin-bottom:0.5rem;">
+                    WINNER!</h2>
+                <h3 id="winner-name" style="color:white; font-size:2rem; margin-bottom:1rem;"></h3>
+                <div id="final-leaderboard" style="margin-bottom:1.5rem;"></div>
+                <button id="winner-play-again-btn" class="btn primary"
+                    style="font-size:1.1rem; padding:0.75rem 2rem;">🔄 Play Again</button>
+            </div>
+        </div>
+
+        <!-- Question Modal -->
+        <div id="question-modal" class="modal hidden">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content glass">
+                <button id="close-modal-btn" class="close-btn" title="Close">&times;</button>
+                <div class="modal-header">
+                    <h2 id="modal-category">Category Name</h2>
+                    <div style="display:flex; align-items:center; justify-content:center; gap: 0.5rem;">
+                        <h3 id="modal-value" style="margin:0;">$200</h3>
+                        <button id="shuffle-btn" class="btn icon-btn" title="Shuffle Question"
+                            style="background: rgba(255,255,255,0.2); border: none; font-size: 1.2rem; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">
+                            🎲
+                        </button>
+                        <button id="redo-btn" class="btn icon-btn" title="Replace & Put Back"
+                            style="background: rgba(255,255,255,0.2); border: none; font-size: 1.2rem; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">
+                            ↩️
+                        </button>
+                    </div>
+                </div>
+                <div id="timer-container" style="text-align:center; padding: 0.25rem 0;">
+                    <div id="timer-display"
+                        style="font-size: 2.5rem; font-weight: 900; letter-spacing: 2px; color: #FFCC00; transition: color 0.3s;">
+                        1:00</div>
+                </div>
+                <div class="modal-body">
+                    <div class="question-text" id="modal-question">Question text goes here...</div>
+                    <div class="answer-text hidden" id="modal-answer">Answer text goes here...</div>
+                </div>
+                <div class="modal-footer">
+                    <button id="show-answer-btn" class="btn primary w-full">Reveal Answer</button>
+                    <div class="modal-score-actions hidden" id="modal-score-actions">
+                        <!-- Dynamically populated score actions for players -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="categories.js"></script>
+    <script src="categories_extra.js"></script>
+    <script src="categories_extra2.js"></script>
+    <script src="categories_extra3.js"></script>
+    <script src="categories_extra4.js"></script>
+    <script src="state.js"></script>
+    <script src="audio.js"></script>
+    <script src="ui.js"></script>
+    <script src="game.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Fullscreen API
+        const fsBtn = document.getElementById('fullscreen-btn');
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.warn('Fullscreen request failed:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('fullscreenchange', () => {
+            fsBtn.textContent = document.fullscreenElement ? '✕' : '⛶';
+            fsBtn.title = document.fullscreenElement ? 'Exit Fullscreen (F)' : 'Toggle Fullscreen (F)';
+        });
+
+        document.addEventListener('keydown', (e) => {
+            // Toggle fullscreen with F key (not when typing in an input)
+            if (e.key === 'f' || e.key === 'F') {
+                const tag = document.activeElement.tagName;
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+                    toggleFullscreen();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
